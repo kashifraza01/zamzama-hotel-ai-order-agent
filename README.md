@@ -1,4 +1,4 @@
-# 🍛 Zamzama Hotel — Zero-Hallucination AI Customer Support & Order Agent (n8n + Gemini)
+# 🍛 Zamzama Hotel — Zero-Hallucination AI Customer Support & Order Agent
 
 An end-to-end, production-ready **AI Customer Support & Automated Order-Taking Agent** built using **n8n**, **Google Gemini**, and **Google Sheets** for **Zamzama Hotel (Gulshan-e-Hadeed, Karachi)**.
 
