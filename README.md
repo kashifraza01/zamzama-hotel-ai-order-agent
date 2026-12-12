@@ -16,10 +16,10 @@ Designed to handle real customer queries in **Roman Urdu & English**, prevent LL
 2. **AI Agent (Google Gemini + Window Buffer Memory):**
    - Configured with strict **Source-of-Truth guardrails**, bilingual **Roman Urdu / English** mirroring, and a 10-message conversation window to retain multi-turn order details.
 3. **Knowledge Base & Action Tools:**
-   - `Zamzama_Menu` *(Google Sheets — Read)*: Live menu items, half/full portions, pricing, and availability.
-   - `Zamzama_FAQs` *(Google Sheets — Read)*: Delivery zones, fees, payment methods (COD, JazzCash, EasyPaisa, Raast), and restaurant policies.
+   - `Menu` *(Google Sheets — Read)*: Live menu items, half/full portions, pricing, and availability.
+   - `FAQs` *(Google Sheets — Read)*: Delivery zones, fees, payment methods (COD, JazzCash, EasyPaisa, Raast), and restaurant policies.
    - `Calculator` *(n8n Tool)*: Computes itemized subtotals and zone-based delivery fees (Rs. 100–150, FREE on orders ≥ Rs. 2,000) with zero arithmetic errors.
-   - `Orders_Log` *(Google Sheets — Append Row)*: Automatically logs confirmed orders with a generated Order ID (`ZMZ-XXXX`), PKT timestamp, customer details, and order status.
+   - `Orders` *(Google Sheets — Append Row)*: Automatically logs confirmed orders with a generated Order ID (`ZMZ-XXXX`), PKT timestamp, customer details, and order status.
 
 ---
 
@@ -41,5 +41,5 @@ Designed to handle real customer queries in **Roman Urdu & English**, prevent LL
 1. Download `workflow.json` from this repository.
 2. Open your **n8n** instance, create a new workflow, click **`...` → Import from File**, and select `workflow.json`.
 3. Connect your **Google Gemini API** and **Google Sheets OAuth2** credentials.
-4. Create a Google Sheet with three tabs (`Menu`, `FAQs`, `Orders_Log`) and link them in the respective tool nodes.
+4. Create a Google Sheet with three tabs (`Menu`, `FAQs`, `Orders`) and link them in the respective tool nodes.
 5. Open the chat widget and test placing an order!
