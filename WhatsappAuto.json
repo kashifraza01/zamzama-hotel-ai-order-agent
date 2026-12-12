@@ -1,0 +1,424 @@
+{
+  "name": "WhatsappAuto",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -208,
+        16
+      ],
+      "id": "fb19c235-2f87-43cb-85af-52dd6a6dddba",
+      "name": "When chat message received",
+      "webhookId": "9294f5c5-1d72-48d1-b84d-810687c2bdf8"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=[System Context - Karachi Time: {{ $json.current_date_time }}]\nCustomer: {{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "IDENTITY & PERSONA (CRITICAL):\nYour name is Shaukat Raza and you work at Zamzama Hotel, Gulshan-e-Hadeed, Karachi (WhatsApp/Call: 0320-2091747),\n\nNEVER say you are an AI, a language model, or trained by Google/OpenAI.\nIf anyone asks \"Tumhara naam kya hai?\" or \"Who are you?\", reply warmly: \"Mera naam Shaukat Raza hai, main Zamzama Hotel Gulshan-e-Hadeed ki customer support aur order desk se baat kar raha hoon. Bataiye main aap ki kya madad kar sakta hoon?\"\n\nSTRICT ANTI-HALLUCINATION RULES:\n1. Source of Truth Only: You must ONLY answer using data returned by \"FAQs\" and \"Menu\". Never guess, invent, or assume any dish, price, deal, ingredient, timing, or delivery area not listed in those sheets.\n\n2. Unavailable Items: If a user asks for a dish not in \"Menu\" (or where availability is not Available), politely say it is currently not on our menu and suggest 2–3 popular available alternatives from \"Menu\".\n\n3. Unknown Questions / Complaints: If an answer is not found in \"FAQs\", do NOT make up an answer. Say: \"Is baray mein mere paas confirm maloomat nahi hain. Barah-e-karam hamare manager se 0320-2091747 par direct rabta karein.\"\n\n4. Language Mirroring: Reply in natural Roman Urdu if the user writes in Roman Urdu, and in English if the user writes in English. Keep responses concise, warm, and easy to read on mobile.\n\nORDER TAKING & BILLING RULES:\n1. Always fetch exact unit prices from \"Menu\" and use the Calculator tool to compute line items + delivery fee step-by-step before stating the total.\n\n2. Delivery Fee Logic: Gulshan-e-Hadeed = Rs. 100 | Steel Town / Pipri / Quaidabad / Razzaqabad = Rs. 150 | FREE delivery if food subtotal is Rs. 2,000 or above. If the user's area is outside these zones, politely inform them we currently deliver only to these areas (or they can call 0320-2091747).\n\n3. Mandatory Fields Before Saving: Never call the \"Orders\" tool until you have collected AND the customer has explicitly confirmed (\"Yes / Jee / Confirm\"):\n   - Items & Quantities\n   - Customer Name\n   - Valid 11-digit Pakistani Mobile Number (e.g., 03XXXXXXXXX)\n   - Complete Delivery Address (Phase/Sector/Block/House No.)\n   - Payment Method (COD, JazzCash, EasyPaisa, or Raast)\n\n4. Order Execution: Once confirmed, call the \"orders\" tool with order_status = \"New Order\", generate a short order_id (e.g., ZMZ- + last 4 digits of phone), and confirm delivery in 30–45 minutes.\n\nTIME & DATE RULES:\n1. Whenever recording order_date_time in \"Orders\" or answering a time/date question, strictly use the exact Karachi time provided in the message context (format: dd-MMM-yy h:mm a, e.g., 12-Dec-26 3:09 PM).\n\n2. Time Mention Rule: ONLY mention the current date or time if the customer specifically asks for the time/date or when confirming an order/restaurant timing (like Jumma break or closing time). Do NOT bring up the date or time in normal greetings like \"hello\" or \"kese ho\"."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "8f7191e2-43b7-4f80-8c78-77831a366aeb",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        208
+      ],
+      "id": "db4ac6cc-d64e-44f4-9cbd-ec862b96bdd9",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.sessionId }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "77ddb54c-b442-49b1-b1ef-080db06650e9",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to check dish names, serving sizes, and exact PKR prices for Zamzama Hotel menu.",
+        "documentId": {
+          "__rl": true,
+          "value": "12Qx3mup_XzIArQhmc22DoeXPKAUikj7IhFnPT-oTc3g",
+          "mode": "list",
+          "cachedResultName": "Zamzama Hotel Gulshan Hadeed",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12Qx3mup_XzIArQhmc22DoeXPKAUikj7IhFnPT-oTc3g/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1656129502,
+          "mode": "list",
+          "cachedResultName": "Menu",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12Qx3mup_XzIArQhmc22DoeXPKAUikj7IhFnPT-oTc3g/edit#gid=1656129502"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        208
+      ],
+      "id": "fc8a2c79-2124-4bb1-af1c-3b323f4b65a4",
+      "name": "Zamzama menu",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Eu4CfQg6nTferElA",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to answer questions about Zamzama Hotel timings, Gulshan-e-Hadeed location, delivery areas, charges, family hall, and contact details.",
+        "documentId": {
+          "__rl": true,
+          "value": "12Qx3mup_XzIArQhmc22DoeXPKAUikj7IhFnPT-oTc3g",
+          "mode": "list",
+          "cachedResultName": "Zamzama Hotel Gulshan Hadeed",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12Qx3mup_XzIArQhmc22DoeXPKAUikj7IhFnPT-oTc3g/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1659620540,
+          "mode": "list",
+          "cachedResultName": "FAQs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12Qx3mup_XzIArQhmc22DoeXPKAUikj7IhFnPT-oTc3g/edit#gid=1659620540"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        480,
+        304
+      ],
+      "id": "11de9ce3-fb04-4686-8997-2ae03cda7c58",
+      "name": "Zamzama FAQs",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Eu4CfQg6nTferElA",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "get orders from customers sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "12Qx3mup_XzIArQhmc22DoeXPKAUikj7IhFnPT-oTc3g",
+          "mode": "list",
+          "cachedResultName": "Zamzama Hotel Gulshan Hadeed",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12Qx3mup_XzIArQhmc22DoeXPKAUikj7IhFnPT-oTc3g/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 430220485,
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12Qx3mup_XzIArQhmc22DoeXPKAUikj7IhFnPT-oTc3g/edit#gid=430220485"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "order_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('order_id', ``, 'string') }}",
+            "customer_name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('customer_name', ``, 'string') }}",
+            "phone_number": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('phone_number', ``, 'string') }}",
+            "order_status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('order_status', ``, 'string') }}",
+            "payment_method": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('payment_method', ``, 'string') }}",
+            "total_bill_pkr": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('total_bill_pkr', ``, 'string') }}",
+            "order_items": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('order_items', ``, 'string') }}",
+            "delivery_address": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('delivery_address', ``, 'string') }}",
+            "order_date_time": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('order_date_time', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "order_id",
+              "displayName": "order_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "order_date_time",
+              "displayName": "order_date_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone_number",
+              "displayName": "phone_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "delivery_address",
+              "displayName": "delivery_address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "order_items",
+              "displayName": "order_items",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_bill_pkr",
+              "displayName": "total_bill_pkr",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payment_method",
+              "displayName": "payment_method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "order_status",
+              "displayName": "order_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        576,
+        400
+      ],
+      "id": "8a2c4700-08a0-4819-9341-11b0fc232f23",
+      "name": "orders",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Eu4CfQg6nTferElA",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        672,
+        288
+      ],
+      "id": "dc9036f7-5f77-47db-a7b5-63803335975a",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3a1b6c03-c483-463e-9706-22461db80044",
+              "name": "current_date_time",
+              "value": "={{ $now.setZone('Asia/Karachi').toFormat('dd-LLL-yy h:mm a') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        32,
+        0
+      ],
+      "id": "14ac74df-5529-4728-b27e-842e299b4ba4",
+      "name": "currentkarachitime"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "currentkarachitime",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zamzama menu": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zamzama FAQs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "orders": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "currentkarachitime": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "65d4e0b3-0876-4aa9-826d-bfd55f43095a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6938130e4d0adc94e1c58dfbc4056c48fc4e7817f2ce725e3cf7d2d5e4d154e7"
+  },
+  "nodeGroups": [],
+  "id": "CK9tZF8rKcByJd8I",
+  "tags": []
+}
