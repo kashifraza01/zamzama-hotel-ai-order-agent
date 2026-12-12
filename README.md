@@ -8,7 +8,7 @@ Designed to handle real customer queries in **Roman Urdu & English**, prevent LL
 
 ## 🏗️ Workflow Architecture
 
-![n8n Workflow Architecture](assets/workflow-architecture.png)
+![n8n Workflow Architecture](Assets/workflow.png)
 
 ### Core Components
 1. **Chat Trigger & Time Context Injector (`Edit Fields` / Luxon):**
@@ -33,7 +33,7 @@ Designed to handle real customer queries in **Roman Urdu & English**, prevent LL
 
 ## 📊 Sample Order Logged in Google Sheets
 
-![Orders Log Output](assets/orders-log-demo.png)
+![Orders Log Output](Assets/orders.png)
 
 ---
 
